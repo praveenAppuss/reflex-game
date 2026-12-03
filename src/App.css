@@ -342,9 +342,21 @@
   background-size: 24px 24px;
   box-shadow: var(--shadow-arena);
   overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
   transition:
     border-color var(--transition-smooth),
     box-shadow var(--transition-smooth);
+}
+
+.game-panel:focus {
+  outline: none;
+}
+
+.game-panel:focus-visible {
+  outline: 2px solid var(--accent-green);
+  outline-offset: 3px;
 }
 
 .game-panel:hover {
@@ -477,6 +489,171 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+}
+
+/* ==========================================================================
+   Game Panel States
+   ========================================================================== */
+
+.game-panel--waiting {
+  cursor: pointer;
+  border-color: rgba(251, 191, 36, 0.38);
+  background-color: #111319;
+}
+
+.game-panel--waiting:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.game-panel--waiting .panel-status-indicator {
+  background-color: #fbbf24;
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+  animation: pulse-wait 1.2s ease-in-out infinite;
+}
+
+.game-panel--waiting .reticle-icon {
+  border-color: rgba(251, 191, 36, 0.35);
+  background-color: rgba(251, 191, 36, 0.1);
+  color: #fbbf24;
+}
+
+.game-panel--go {
+  cursor: pointer;
+  border-color: #d7ff9e;
+  background-color: var(--accent-green);
+  background-image: none;
+  box-shadow:
+    0 0 0 1px rgba(182, 255, 92, 0.75),
+    0 24px 64px -10px rgba(182, 255, 92, 0.34);
+}
+
+.game-panel--go:hover {
+  border-color: #e2ffb5;
+}
+
+.game-panel--go .game-panel-bar,
+.game-panel--go .game-panel-footer {
+  background-color: rgba(9, 11, 15, 0.12);
+  border-color: rgba(9, 11, 15, 0.16);
+  color: rgba(9, 11, 15, 0.78);
+}
+
+.game-panel--go .panel-status {
+  color: #090b0f;
+  font-weight: 700;
+}
+
+.game-panel--go .panel-status-indicator {
+  background-color: #090b0f;
+  box-shadow: none;
+}
+
+.game-panel--go .reticle-icon {
+  border-color: rgba(9, 11, 15, 0.25);
+  background-color: rgba(9, 11, 15, 0.12);
+  color: #090b0f;
+}
+
+.game-panel--go .kbd-key-sm {
+  background-color: rgba(9, 11, 15, 0.14);
+  border-color: rgba(9, 11, 15, 0.26);
+  color: #090b0f;
+  box-shadow: none;
+}
+
+.game-panel-title--go {
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #090b0f;
+}
+
+.game-panel-subtitle--go {
+  color: rgba(9, 11, 15, 0.82);
+  font-weight: 500;
+  margin-bottom: 0;
+}
+
+.game-panel--waiting .game-panel-subtitle {
+  margin-bottom: 0;
+}
+
+.game-panel--result {
+  border-color: var(--accent-green-border);
+}
+
+.game-panel--result .panel-status-indicator {
+  background-color: var(--accent-green);
+  box-shadow: 0 0 8px rgba(182, 255, 92, 0.6);
+}
+
+.game-panel--result .reticle-icon {
+  border-color: var(--accent-green-border);
+  background-color: var(--accent-green-dim);
+  color: var(--accent-green);
+}
+
+.result-readout {
+  font-family: var(--font-mono);
+  font-size: clamp(2.75rem, 6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-green);
+  margin-bottom: 0.5rem;
+}
+
+.result-headline {
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  letter-spacing: 0.08em;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+
+.game-panel--too-early {
+  border-color: rgba(251, 113, 133, 0.45);
+  background-color: #151015;
+}
+
+.game-panel--too-early:hover {
+  border-color: rgba(251, 113, 133, 0.65);
+}
+
+.game-panel--too-early .panel-status-indicator {
+  background-color: #fb7185;
+  box-shadow: 0 0 8px rgba(251, 113, 133, 0.6);
+}
+
+.game-panel--too-early .reticle-icon {
+  border-color: rgba(251, 113, 133, 0.38);
+  background-color: rgba(251, 113, 133, 0.1);
+  color: #fb7185;
+}
+
+.btn-arena-retry {
+  border-color: rgba(251, 113, 133, 0.45);
+  background-color: rgba(251, 113, 133, 0.12);
+  color: #fda4af;
+}
+
+.btn-arena-retry:hover {
+  background-color: #fb7185;
+  border-color: #fb7185;
+  color: #090b0f;
+  box-shadow: 0 10px 26px rgba(251, 113, 133, 0.24);
+}
+
+@keyframes pulse-wait {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
 }
 
 /* ==========================================================================

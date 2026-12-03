@@ -1,4 +1,8 @@
-function Hero() {
+function Hero({ onStartTest }) {
+  const handleStartClick = () => {
+    onStartTest?.()
+  }
+
   return (
     <section id="home" className="hero-section">
       <div className="container hero-inner">
@@ -18,7 +22,7 @@ function Hero() {
         </p>
 
         <div className="hero-cta-group">
-          <a href="#arena" className="btn-primary">
+          <a href="#arena" className="btn-primary" onClick={handleStartClick}>
             <span>START TEST</span>
             <svg
               width="16"
