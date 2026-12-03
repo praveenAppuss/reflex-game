@@ -73,8 +73,7 @@ function SoundIcon({ muted }) {
   )
 }
 
-function Navbar() {
-  const [soundEnabled, setSoundEnabled] = useState(true)
+function Navbar({ soundEnabled, onToggleSound }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const handleLinkClick = () => {
@@ -105,14 +104,12 @@ function Navbar() {
           <button
             type="button"
             className={`sound-toggle ${soundEnabled ? 'is-active' : ''}`}
-            onClick={() => setSoundEnabled((prev) => !prev)}
+            onClick={onToggleSound}
             aria-pressed={soundEnabled}
             aria-label={
-              soundEnabled
-                ? 'Sound cues enabled (UI placeholder)'
-                : 'Sound cues muted (UI placeholder)'
+              soundEnabled ? 'Mute sound effects' : 'Enable sound effects'
             }
-            title="Sound toggle (UI placeholder)"
+            title={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
           >
             <SoundIcon muted={!soundEnabled} />
             <span className="sound-label">{soundEnabled ? 'Sound On' : 'Muted'}</span>

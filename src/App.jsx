@@ -8,6 +8,7 @@ import Navbar from './components/Navbar.jsx'
 import StatsCards from './components/StatsCards.jsx'
 import { usePersistentStats } from './hooks/usePersistentStats.js'
 import { useReactionGame } from './hooks/useReactionGame.js'
+import { useSoundPreference } from './hooks/useSoundPreference.js'
 import { GAME_STATES } from './utils/reactionGame.js'
 import './App.css'
 
@@ -19,6 +20,14 @@ function isIgnoredKeyboardTarget(target) {
     return true
   }
   if (target.closest('header, footer')) {
+    return true
+  }
+  const interactive = target.closest('button, a')
+  if (
+    interactive &&
+    !interactive.classList.contains('btn-arena-start') &&
+    !interactive.classList.contains('btn-primary')
+  ) {
     return true
   }
   return false
@@ -36,6 +45,8 @@ function App() {
     clearHistory,
   } = usePersistentStats()
 
+  const { soundEnabled, toggleSound } = useSoundPreference()
+
   const {
     phase,
     reactionTime,
@@ -49,7 +60,10 @@ function App() {
     playAgain,
     handlePanelInteraction,
     canKeyboardAdvance,
-  } = useReactionGame({ onSessionComplete: recordCompletedSession })
+  } = useReactionGame({
+    onSessionComplete: recordCompletedSession,
+    soundEnabled,
+  })
 
   const panelRef = useRef(null)
 
@@ -121,7 +135,7 @@ function App() {
 
   return (
     <div className="app-layout">
-      <Navbar />
+      <Navbar soundEnabled={soundEnabled} onToggleSound={toggleSound} />
       <main className="main-content">
         <Hero onStartTest={focusAndStart} />
         <GamePanel

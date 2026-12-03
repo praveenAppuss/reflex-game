@@ -6,10 +6,19 @@ import {
   calculateSessionStats,
   getRandomDelay,
 } from '../utils/reactionGame.js'
+import {
+  playFalseStartSound,
+  playSignalSound,
+  playStartSound,
+  playSuccessSound,
+} from '../utils/sound.js'
 
 const KEYBOARD_RESTART_GUARD_MS = 250
 
-export function useReactionGame({ onSessionComplete } = {}) {
+export function useReactionGame({
+  onSessionComplete,
+  soundEnabled = true,
+} = {}) {
   const [phase, setPhase] = useState(GAME_STATES.READY)
   const [reactionTime, setReactionTime] = useState(null)
   const [attempts, setAttempts] = useState([])
@@ -21,10 +30,15 @@ export function useReactionGame({ onSessionComplete } = {}) {
   const transitionTimestampRef = useRef(0)
   const sessionSeqRef = useRef(1)
   const onSessionCompleteRef = useRef(onSessionComplete)
+  const soundEnabledRef = useRef(soundEnabled)
 
   useEffect(() => {
     onSessionCompleteRef.current = onSessionComplete
   }, [onSessionComplete])
+
+  useEffect(() => {
+    soundEnabledRef.current = soundEnabled
+  }, [soundEnabled])
 
   const clearPendingTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -40,6 +54,7 @@ export function useReactionGame({ onSessionComplete } = {}) {
 
     phaseRef.current = GAME_STATES.WAITING
     setPhase(GAME_STATES.WAITING)
+    playStartSound(soundEnabledRef.current)
 
     const delay = getRandomDelay()
     timerRef.current = setTimeout(() => {
@@ -50,6 +65,7 @@ export function useReactionGame({ onSessionComplete } = {}) {
       goStartTimeRef.current = performance.now()
       phaseRef.current = GAME_STATES.GO
       setPhase(GAME_STATES.GO)
+      playSignalSound(soundEnabledRef.current)
     }, delay)
   }, [clearPendingTimer])
 
@@ -103,6 +119,7 @@ export function useReactionGame({ onSessionComplete } = {}) {
       transitionTimestampRef.current = performance.now()
       phaseRef.current = GAME_STATES.TOO_EARLY
       setPhase(GAME_STATES.TOO_EARLY)
+      playFalseStartSound(soundEnabledRef.current)
       return
     }
 
@@ -132,6 +149,7 @@ export function useReactionGame({ onSessionComplete } = {}) {
       setReactionTime(measuredMs)
       setAttempts(nextAttempts)
       setPhase(nextPhase)
+      playSuccessSound(soundEnabledRef.current)
 
       if (isSessionDone) {
         const completedAt = new Date().toISOString()
