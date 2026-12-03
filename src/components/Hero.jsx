@@ -1,5 +1,6 @@
 function Hero({ onStartTest }) {
-  const handleStartClick = () => {
+  const handleStartClick = (event) => {
+    event.preventDefault()
     onStartTest?.()
   }
 

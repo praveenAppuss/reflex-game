@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -79,6 +79,21 @@ function Navbar({ soundEnabled, onToggleSound }) {
   const handleLinkClick = () => {
     setMobileMenuOpen(false)
   }
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [mobileMenuOpen])
 
   return (
     <header className="site-header">

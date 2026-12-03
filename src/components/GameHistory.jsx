@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
   month: 'short',
@@ -29,6 +29,21 @@ function GameHistory({
     onClearHistory()
     setConfirmingClear(false)
   }
+
+  useEffect(() => {
+    if (!confirmingClear) {
+      return
+    }
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setConfirmingClear(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [confirmingClear])
 
   return (
     <section
