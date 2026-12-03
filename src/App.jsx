@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef } from 'react'
 import Footer from './components/Footer.jsx'
+import GameHistory from './components/GameHistory.jsx'
 import GamePanel from './components/GamePanel.jsx'
 import Hero from './components/Hero.jsx'
 import HowToPlay from './components/HowToPlay.jsx'
 import Navbar from './components/Navbar.jsx'
 import StatsCards from './components/StatsCards.jsx'
+import { usePersistentStats } from './hooks/usePersistentStats.js'
 import { useReactionGame } from './hooks/useReactionGame.js'
 import { GAME_STATES } from './utils/reactionGame.js'
 import './App.css'
@@ -24,6 +26,17 @@ function isIgnoredKeyboardTarget(target) {
 
 function App() {
   const {
+    personalBestAverage,
+    bestSingleReaction,
+    totalGames,
+    totalAttempts,
+    overallAverage,
+    history,
+    recordCompletedSession,
+    clearHistory,
+  } = usePersistentStats()
+
+  const {
     phase,
     reactionTime,
     attempts,
@@ -36,7 +49,7 @@ function App() {
     playAgain,
     handlePanelInteraction,
     canKeyboardAdvance,
-  } = useReactionGame()
+  } = useReactionGame({ onSessionComplete: recordCompletedSession })
 
   const panelRef = useRef(null)
 
@@ -126,9 +139,17 @@ function App() {
           panelRef={panelRef}
         />
         <StatsCards
-          bestReaction={sessionStats.bestReaction}
-          averageReaction={sessionStats.averageReaction}
-          completedRounds={sessionStats.completedRounds}
+          personalBestAverage={personalBestAverage}
+          bestSingleReaction={bestSingleReaction}
+          overallAverage={overallAverage}
+          totalAttempts={totalAttempts}
+          totalGames={totalGames}
+        />
+        <GameHistory
+          history={history}
+          totalGames={totalGames}
+          personalBestAverage={personalBestAverage}
+          onClearHistory={clearHistory}
         />
         <HowToPlay />
       </main>

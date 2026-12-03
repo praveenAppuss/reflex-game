@@ -871,6 +871,50 @@
   margin-bottom: 1.75rem;
 }
 
+.section-header--split {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.stats-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.summary-pill strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.summary-pill--green {
+  border-color: var(--accent-green-border);
+  background-color: var(--accent-green-dim);
+  color: var(--accent-green);
+}
+
+.summary-pill--green strong {
+  color: var(--accent-green);
+}
+
 .section-kicker {
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -1131,6 +1175,252 @@
 }
 
 /* ==========================================================================
+   Game History & Clear Controls
+   ========================================================================== */
+
+.btn-clear-history {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.btn-clear-history:hover:not(:disabled) {
+  border-color: rgba(251, 113, 133, 0.45);
+  background-color: rgba(251, 113, 133, 0.1);
+  color: #fda4af;
+}
+
+.btn-clear-history:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.clear-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  background-color: rgba(251, 113, 133, 0.08);
+}
+
+.clear-confirm-text {
+  font-size: 0.85rem;
+  color: #fecdd3;
+}
+
+.clear-confirm-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.btn-confirm-clear,
+.btn-cancel-clear {
+  min-height: 34px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.btn-confirm-clear {
+  background-color: #fb7185;
+  color: #090b0f;
+}
+
+.btn-confirm-clear:hover {
+  background-color: #fda4af;
+}
+
+.btn-cancel-clear {
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.btn-cancel-clear:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+.history-empty-card {
+  padding: 2rem 1.5rem;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-strong);
+  background-color: rgba(14, 18, 24, 0.6);
+  text-align: center;
+}
+
+.history-empty-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.35rem;
+}
+
+.history-empty-subtitle {
+  max-width: 48ch;
+  margin-inline: auto;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.history-item:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-surface);
+}
+
+.history-item.is-pb {
+  border-color: var(--accent-green-border);
+}
+
+.history-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.history-item-heading {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.history-index {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.history-date {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.history-pb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.55rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--accent-green-border);
+  background-color: var(--accent-green-dim);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--accent-green);
+}
+
+.history-summary-metrics {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.history-metric strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.history-metric--best strong {
+  color: var(--accent-cyan);
+}
+
+.history-attempts-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.history-attempt-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: rgba(9, 11, 15, 0.55);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-attempt-pill.is-best {
+  border-color: var(--accent-green-border);
+  background-color: rgba(182, 255, 92, 0.08);
+}
+
+.attempt-round {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+}
+
+.attempt-ms {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.history-attempt-pill.is-best .attempt-ms {
+  color: var(--accent-green);
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 
@@ -1195,5 +1485,9 @@
 @media (max-width: 540px) {
   .session-rounds-list {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .history-attempts-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

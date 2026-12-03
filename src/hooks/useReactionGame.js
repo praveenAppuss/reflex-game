@@ -9,7 +9,7 @@ import {
 
 const KEYBOARD_RESTART_GUARD_MS = 250
 
-export function useReactionGame() {
+export function useReactionGame({ onSessionComplete } = {}) {
   const [phase, setPhase] = useState(GAME_STATES.READY)
   const [reactionTime, setReactionTime] = useState(null)
   const [attempts, setAttempts] = useState([])
@@ -19,6 +19,12 @@ export function useReactionGame() {
   const timerRef = useRef(null)
   const goStartTimeRef = useRef(null)
   const transitionTimestampRef = useRef(0)
+  const sessionSeqRef = useRef(1)
+  const onSessionCompleteRef = useRef(onSessionComplete)
+
+  useEffect(() => {
+    onSessionCompleteRef.current = onSessionComplete
+  }, [onSessionComplete])
 
   const clearPendingTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -81,6 +87,7 @@ export function useReactionGame() {
     clearPendingTimer()
     goStartTimeRef.current = null
     attemptsRef.current = []
+    sessionSeqRef.current += 1
     setAttempts([])
     setReactionTime(null)
     phaseRef.current = GAME_STATES.READY
@@ -125,6 +132,16 @@ export function useReactionGame() {
       setReactionTime(measuredMs)
       setAttempts(nextAttempts)
       setPhase(nextPhase)
+
+      if (isSessionDone) {
+        const completedAt = new Date().toISOString()
+        const sessionId = `${completedAt}-${sessionSeqRef.current}`
+        onSessionCompleteRef.current?.({
+          id: sessionId,
+          completedAt,
+          attempts: nextAttempts,
+        })
+      }
     }
   }, [clearPendingTimer])
 

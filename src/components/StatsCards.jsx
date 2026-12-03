@@ -1,5 +1,3 @@
-import { TOTAL_ROUNDS } from '../utils/reactionGame.js'
-
 function StatIcon({ id }) {
   if (id === 'personal-best') {
     return (
@@ -58,30 +56,45 @@ function StatIcon({ id }) {
   )
 }
 
-function StatsCards({ bestReaction, averageReaction, completedRounds }) {
+function StatsCards({
+  personalBestAverage,
+  bestSingleReaction,
+  overallAverage,
+  totalAttempts,
+  totalGames,
+}) {
   const statsItems = [
     {
       id: 'personal-best',
       label: 'PERSONAL BEST',
-      value: bestReaction !== null ? bestReaction : '--',
+      value: personalBestAverage !== null ? personalBestAverage : '--',
       unit: 'ms',
-      description: 'Fastest single response this session',
+      description:
+        bestSingleReaction !== null
+          ? `Best session avg · fastest click ${bestSingleReaction} ms`
+          : 'Lowest completed-session average',
       accent: 'green',
     },
     {
       id: 'average-reaction',
       label: 'AVERAGE REACTION',
-      value: averageReaction !== null ? averageReaction : '--',
+      value: overallAverage !== null ? overallAverage : '--',
       unit: 'ms',
-      description: 'Mean reaction latency across rounds',
+      description:
+        totalAttempts > 0
+          ? `Mean across ${totalAttempts} successful attempts`
+          : 'Mean across all successful attempts',
       accent: 'cyan',
     },
     {
       id: 'total-attempts',
       label: 'TOTAL ATTEMPTS',
-      value: completedRounds > 0 ? completedRounds : '--',
-      unit: completedRounds > 0 ? `of ${TOTAL_ROUNDS} runs` : 'runs',
-      description: 'Completed rounds in current session',
+      value: totalAttempts > 0 ? totalAttempts : '--',
+      unit: 'runs',
+      description:
+        totalGames > 0
+          ? `${totalGames} completed ${totalGames === 1 ? 'game' : 'games'}`
+          : 'No completed games recorded yet',
       accent: 'neutral',
     },
   ]
@@ -89,11 +102,26 @@ function StatsCards({ bestReaction, averageReaction, completedRounds }) {
   return (
     <section id="stats" className="section-block" aria-labelledby="stats-heading">
       <div className="container">
-        <div className="section-header">
-          <span className="section-kicker">TELEMETRY</span>
-          <h2 id="stats-heading" className="section-title">
-            Session Statistics
-          </h2>
+        <div className="section-header section-header--split">
+          <div>
+            <span className="section-kicker">TELEMETRY</span>
+            <h2 id="stats-heading" className="section-title">
+              Lifetime Statistics
+            </h2>
+          </div>
+
+          {totalGames > 0 && (
+            <div className="stats-summary-pills">
+              <span className="summary-pill">
+                GAMES: <strong>{totalGames}</strong>
+              </span>
+              {bestSingleReaction !== null && (
+                <span className="summary-pill summary-pill--green">
+                  BEST CLICK: <strong>{bestSingleReaction} ms</strong>
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="stats-grid">
