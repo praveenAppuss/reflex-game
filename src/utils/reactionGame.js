@@ -4,8 +4,10 @@ export const GAME_STATES = {
   GO: 'go',
   RESULT: 'result',
   TOO_EARLY: 'too-early',
+  SESSION_COMPLETE: 'session-complete',
 }
 
+export const TOTAL_ROUNDS = 5
 export const MIN_DELAY_MS = 2000
 export const MAX_DELAY_MS = 5000
 
@@ -30,7 +32,31 @@ export function calculateReactionTime(startTime, endTime) {
 }
 
 /**
- * Returns an encouraging message tailored to the measured reaction time.
+ * Computes aggregate statistics for the current five-round session.
+ */
+export function calculateSessionStats(attempts) {
+  if (!Array.isArray(attempts) || attempts.length === 0) {
+    return {
+      completedRounds: 0,
+      averageReaction: null,
+      bestReaction: null,
+    }
+  }
+
+  const completedRounds = attempts.length
+  const total = attempts.reduce((sum, value) => sum + value, 0)
+  const averageReaction = Math.round(total / completedRounds)
+  const bestReaction = Math.min(...attempts)
+
+  return {
+    completedRounds,
+    averageReaction,
+    bestReaction,
+  }
+}
+
+/**
+ * Returns an encouraging message tailored to a single round reaction time.
  */
 export function getReactionFeedback(reactionMs) {
   if (reactionMs < 180) {
@@ -45,5 +71,24 @@ export function getReactionFeedback(reactionMs) {
   if (reactionMs < 350) {
     return 'Good effort! Try another round to shave off a few milliseconds.'
   }
-  return 'Warming up! Stay locked in and give it another shot.'
+  return 'Warming up! Stay locked in on the next signal.'
+}
+
+/**
+ * Returns an encouraging summary message for a completed five-round session.
+ */
+export function getSessionFeedback(averageMs) {
+  if (averageMs < 190) {
+    return 'Outstanding consistency! Elite reflex speed across all five rounds.'
+  }
+  if (averageMs < 235) {
+    return 'Impressive run! Fast, controlled reactions from start to finish.'
+  }
+  if (averageMs < 280) {
+    return 'Solid benchmark! Your timing is sharp and steady.'
+  }
+  if (averageMs < 340) {
+    return 'Strong effort! Another five-round set will tighten your average.'
+  }
+  return 'Warmup complete! Play another session to push your average lower.'
 }

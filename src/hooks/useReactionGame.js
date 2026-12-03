@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   GAME_STATES,
+  TOTAL_ROUNDS,
   calculateReactionTime,
+  calculateSessionStats,
   getRandomDelay,
 } from '../utils/reactionGame.js'
 
@@ -10,8 +12,10 @@ const KEYBOARD_RESTART_GUARD_MS = 250
 export function useReactionGame() {
   const [phase, setPhase] = useState(GAME_STATES.READY)
   const [reactionTime, setReactionTime] = useState(null)
+  const [attempts, setAttempts] = useState([])
 
   const phaseRef = useRef(GAME_STATES.READY)
+  const attemptsRef = useRef([])
   const timerRef = useRef(null)
   const goStartTimeRef = useRef(null)
   const transitionTimestampRef = useRef(0)
@@ -23,15 +27,7 @@ export function useReactionGame() {
     }
   }, [])
 
-  const startTest = useCallback(() => {
-    // Prevent accidental duplicate timers while already armed or active.
-    if (
-      phaseRef.current === GAME_STATES.WAITING ||
-      phaseRef.current === GAME_STATES.GO
-    ) {
-      return
-    }
-
+  const armRoundTimer = useCallback(() => {
     clearPendingTimer()
     goStartTimeRef.current = null
     setReactionTime(null)
@@ -49,6 +45,46 @@ export function useReactionGame() {
       phaseRef.current = GAME_STATES.GO
       setPhase(GAME_STATES.GO)
     }, delay)
+  }, [clearPendingTimer])
+
+  const startTest = useCallback(() => {
+    if (phaseRef.current !== GAME_STATES.READY) {
+      return
+    }
+    if (attemptsRef.current.length >= TOTAL_ROUNDS) {
+      return
+    }
+    armRoundTimer()
+  }, [armRoundTimer])
+
+  const nextRound = useCallback(() => {
+    if (phaseRef.current !== GAME_STATES.RESULT) {
+      return
+    }
+    if (attemptsRef.current.length >= TOTAL_ROUNDS) {
+      return
+    }
+    armRoundTimer()
+  }, [armRoundTimer])
+
+  const retryRound = useCallback(() => {
+    if (phaseRef.current !== GAME_STATES.TOO_EARLY) {
+      return
+    }
+    if (attemptsRef.current.length >= TOTAL_ROUNDS) {
+      return
+    }
+    armRoundTimer()
+  }, [armRoundTimer])
+
+  const playAgain = useCallback(() => {
+    clearPendingTimer()
+    goStartTimeRef.current = null
+    attemptsRef.current = []
+    setAttempts([])
+    setReactionTime(null)
+    phaseRef.current = GAME_STATES.READY
+    setPhase(GAME_STATES.READY)
   }, [clearPendingTimer])
 
   const handlePanelInteraction = useCallback(() => {
@@ -69,37 +105,30 @@ export function useReactionGame() {
       if (startTime === null) {
         return
       }
+      if (attemptsRef.current.length >= TOTAL_ROUNDS) {
+        return
+      }
 
-      // Lock state synchronously so rapid extra clicks cannot overwrite result.
-      phaseRef.current = GAME_STATES.RESULT
+      const measuredMs = calculateReactionTime(startTime, clickTimestamp)
+      const nextAttempts = [...attemptsRef.current, measuredMs]
+      const isSessionDone = nextAttempts.length >= TOTAL_ROUNDS
+      const nextPhase = isSessionDone
+        ? GAME_STATES.SESSION_COMPLETE
+        : GAME_STATES.RESULT
+
+      // Lock state synchronously before React state updates so rapid extra clicks are ignored.
+      phaseRef.current = nextPhase
+      attemptsRef.current = nextAttempts
       goStartTimeRef.current = null
       transitionTimestampRef.current = clickTimestamp
 
-      const measuredMs = calculateReactionTime(startTime, clickTimestamp)
       setReactionTime(measuredMs)
-      setPhase(GAME_STATES.RESULT)
+      setAttempts(nextAttempts)
+      setPhase(nextPhase)
     }
   }, [clearPendingTimer])
 
-  const restartTest = useCallback(() => {
-    if (
-      phaseRef.current === GAME_STATES.WAITING ||
-      phaseRef.current === GAME_STATES.GO
-    ) {
-      return
-    }
-    startTest()
-  }, [startTest])
-
-  const resetToReady = useCallback(() => {
-    clearPendingTimer()
-    goStartTimeRef.current = null
-    setReactionTime(null)
-    phaseRef.current = GAME_STATES.READY
-    setPhase(GAME_STATES.READY)
-  }, [clearPendingTimer])
-
-  const canKeyboardRestart = useCallback(() => {
+  const canKeyboardAdvance = useCallback(() => {
     return (
       performance.now() - transitionTimestampRef.current >=
       KEYBOARD_RESTART_GUARD_MS
@@ -112,13 +141,33 @@ export function useReactionGame() {
     }
   }, [clearPendingTimer])
 
+  const sessionStats = useMemo(
+    () => calculateSessionStats(attempts),
+    [attempts],
+  )
+
+  const currentRound = useMemo(() => {
+    if (phase === GAME_STATES.SESSION_COMPLETE) {
+      return TOTAL_ROUNDS
+    }
+    if (phase === GAME_STATES.RESULT) {
+      return attempts.length
+    }
+    return Math.min(attempts.length + 1, TOTAL_ROUNDS)
+  }, [phase, attempts.length])
+
   return {
     phase,
     reactionTime,
+    attempts,
+    currentRound,
+    totalRounds: TOTAL_ROUNDS,
+    sessionStats,
     startTest,
-    restartTest,
-    resetToReady,
+    nextRound,
+    retryRound,
+    playAgain,
     handlePanelInteraction,
-    canKeyboardRestart,
+    canKeyboardAdvance,
   }
 }

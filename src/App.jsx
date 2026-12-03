@@ -26,10 +26,16 @@ function App() {
   const {
     phase,
     reactionTime,
+    attempts,
+    currentRound,
+    totalRounds,
+    sessionStats,
     startTest,
-    restartTest,
+    nextRound,
+    retryRound,
+    playAgain,
     handlePanelInteraction,
-    canKeyboardRestart,
+    canKeyboardAdvance,
   } = useReactionGame()
 
   const panelRef = useRef(null)
@@ -64,8 +70,24 @@ function App() {
         return
       }
 
-      if (canKeyboardRestart()) {
-        restartTest()
+      if (!canKeyboardAdvance()) {
+        return
+      }
+
+      if (phase === GAME_STATES.RESULT) {
+        nextRound()
+        panelRef.current?.focus({ preventScroll: true })
+        return
+      }
+
+      if (phase === GAME_STATES.TOO_EARLY) {
+        retryRound()
+        panelRef.current?.focus({ preventScroll: true })
+        return
+      }
+
+      if (phase === GAME_STATES.SESSION_COMPLETE) {
+        playAgain()
         panelRef.current?.focus({ preventScroll: true })
       }
     }
@@ -78,8 +100,10 @@ function App() {
     phase,
     handlePanelInteraction,
     focusAndStart,
-    restartTest,
-    canKeyboardRestart,
+    nextRound,
+    retryRound,
+    playAgain,
+    canKeyboardAdvance,
   ])
 
   return (
@@ -90,12 +114,22 @@ function App() {
         <GamePanel
           phase={phase}
           reactionTime={reactionTime}
+          attempts={attempts}
+          currentRound={currentRound}
+          totalRounds={totalRounds}
+          sessionStats={sessionStats}
           onStartTest={startTest}
-          onRestartTest={restartTest}
+          onNextRound={nextRound}
+          onRetryRound={retryRound}
+          onPlayAgain={playAgain}
           onPanelInteraction={handlePanelInteraction}
           panelRef={panelRef}
         />
-        <StatsCards />
+        <StatsCards
+          bestReaction={sessionStats.bestReaction}
+          averageReaction={sessionStats.averageReaction}
+          completedRounds={sessionStats.completedRounds}
+        />
         <HowToPlay />
       </main>
       <Footer />

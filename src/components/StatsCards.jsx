@@ -1,29 +1,4 @@
-const STATS_ITEMS = [
-  {
-    id: 'personal-best',
-    label: 'PERSONAL BEST',
-    value: '--',
-    unit: 'ms',
-    description: 'Fastest single response recorded',
-    accent: 'green',
-  },
-  {
-    id: 'average-reaction',
-    label: 'AVERAGE REACTION',
-    value: '--',
-    unit: 'ms',
-    description: 'Mean reaction latency across runs',
-    accent: 'cyan',
-  },
-  {
-    id: 'total-attempts',
-    label: 'TOTAL ATTEMPTS',
-    value: '--',
-    unit: 'runs',
-    description: 'Completed benchmark rounds',
-    accent: 'neutral',
-  },
-]
+import { TOTAL_ROUNDS } from '../utils/reactionGame.js'
 
 function StatIcon({ id }) {
   if (id === 'personal-best') {
@@ -83,19 +58,46 @@ function StatIcon({ id }) {
   )
 }
 
-function StatsCards() {
+function StatsCards({ bestReaction, averageReaction, completedRounds }) {
+  const statsItems = [
+    {
+      id: 'personal-best',
+      label: 'PERSONAL BEST',
+      value: bestReaction !== null ? bestReaction : '--',
+      unit: 'ms',
+      description: 'Fastest single response this session',
+      accent: 'green',
+    },
+    {
+      id: 'average-reaction',
+      label: 'AVERAGE REACTION',
+      value: averageReaction !== null ? averageReaction : '--',
+      unit: 'ms',
+      description: 'Mean reaction latency across rounds',
+      accent: 'cyan',
+    },
+    {
+      id: 'total-attempts',
+      label: 'TOTAL ATTEMPTS',
+      value: completedRounds > 0 ? completedRounds : '--',
+      unit: completedRounds > 0 ? `of ${TOTAL_ROUNDS} runs` : 'runs',
+      description: 'Completed rounds in current session',
+      accent: 'neutral',
+    },
+  ]
+
   return (
     <section id="stats" className="section-block" aria-labelledby="stats-heading">
       <div className="container">
         <div className="section-header">
           <span className="section-kicker">TELEMETRY</span>
           <h2 id="stats-heading" className="section-title">
-            Performance Overview
+            Session Statistics
           </h2>
         </div>
 
         <div className="stats-grid">
-          {STATS_ITEMS.map((stat) => (
+          {statsItems.map((stat) => (
             <article
               key={stat.id}
               className={`stat-card stat-card--${stat.accent}`}
